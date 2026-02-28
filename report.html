@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verity Verification Report</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --text: #e0e0e8;
+      --text-dim: #888899;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --blue: #60a5fa;
+      --cyan: #22d3ee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+    }
+
+    .input-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .input-box label {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-box p {
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .summary-card .number {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .summary-card .label {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .number.green { color: var(--green); }
+    .number.red { color: var(--red); }
+    .number.yellow { color: var(--yellow); }
+    .number.blue { color: var(--blue); }
+
+    .claim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .claim-card:hover {
+      border-color: var(--blue);
+    }
+
+    .claim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .claim-number {
+      background: var(--border);
+      color: var(--text-dim);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .claim-type {
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--blue);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .claim-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .evidence-bars {
+      margin-bottom: 16px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .bar-label {
+      width: 90px;
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.yellow { background: var(--yellow); }
+
+    .bar-count {
+      width: 30px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .sources-list {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .source-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .source-item:last-child { border-bottom: none; }
+
+    .stance-icon {
+      font-size: 1.1rem;
+      margin-top: 2px;
+    }
+
+    .stance-supports { color: var(--green); }
+    .stance-contradicts { color: var(--red); }
+    .stance-neutral { color: var(--yellow); }
+    .stance-insufficient { color: var(--text-dim); }
+
+    .source-info { flex: 1; }
+
+    .source-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .source-title a:hover { color: var(--cyan); text-decoration: underline; }
+
+    .source-type {
+      background: var(--border);
+      color: var(--text-dim);
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      margin-left: 8px;
+    }
+
+    .source-excerpt {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .landscape-summary {
+      background: rgba(96, 165, 250, 0.08);
+      border-left: 3px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: var(--text-dim);
+    }
+
+    .warnings {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .warnings h3 { color: var(--yellow); margin-bottom: 8px; }
+    .warnings li { color: var(--text-dim); margin-left: 20px; }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>VERITY</h1>
+      <p>Claim Verification Report</p>
+    </header>
+
+    <div class="input-box">
+      <label>Analyzed Text</label>
+      <p>"Humans will never colonize Mars"</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="number blue">1</div>
+        <div class="label">Claims Found</div>
+      </div>
+      <div class="summary-card">
+        <div class="number green">0</div>
+        <div class="label">Well Supported</div>
+      </div>
+      <div class="summary-card">
+        <div class="number red">1</div>
+        <div class="label">Disputed</div>
+      </div>
+      <div class="summary-card">
+        <div class="number yellow">0</div>
+        <div class="label">Unverifiable</div>
+      </div>
+      <div class="summary-card">
+        <div class="number blue">6</div>
+        <div class="label">Sources Found</div>
+      </div>
+      <div class="summary-card">
+        <div class="number">81%</div>
+        <div class="label">Avg. Confidence</div>
+      </div>
+    </div>
+
+    
+    <div class="warnings">
+      <h3>Warnings</h3>
+      <ul><li>Google Fact Check API key not set. Set GOOGLE_FACTCHECK_API_KEY for additional fact-check results.</li></ul>
+    </div>
+
+    
+    <div class="claim-card">
+      <div class="claim-header">
+        <span class="claim-number">Claim 1</span>
+        <span class="claim-type">predictive</span>
+      </div>
+      <div class="claim-text">Humans will never colonize Mars</div>
+
+      <div class="evidence-bars">
+        
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--red)">Contradicts</span>
+          <div class="bar-track"><div class="bar-fill red" style="width: 100%"></div></div>
+          <span class="bar-count">6</span>
+        </div>
+        
+        
+      </div>
+
+      
+      <ul class="sources-list">
+        
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/SpaceX_Mars_colonization_program" target="_blank" rel="noopener">SpaceX Mars colonization program</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">SpaceX Mars colonization program (also referred to as Occupy Mars as a joking reference to the Occupy movement) is the stated long-term objective of the</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://science.nasa.gov/planetary-science/programs/mars-exploration/future-of-mars-plan/" target="_blank" rel="noopener">Mars Exploration Future Plan - NASA Science</a>
+              <span class="source-type">government</span>
+            </div>
+            <div class="source-excerpt">The &lt;strong&gt;Mars 2020 mission Perseverance rover&lt;/strong&gt; is the first step of a roundtrip journey to return Mars samples to Earth. (2020-present) ... NASA and ESA are planning ways to bring the first</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.sciencedirect.com/science/article/pii/S0265964623000577" target="_blank" rel="noopener">Moving to Mars: The Feasibility and Desirability of Mars Settlements - ScienceDirect</a>
+              <span class="source-type">other</span>
+            </div>
+            <div class="source-excerpt">Based on the relevant literature, we take mission cost, survival, habitation, water, in situ resources for food, oxygen and fuel energy and dependence on Earth as feasibility constraints that are rele</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10884476/" target="_blank" rel="noopener">Towards sustainable horizons: A comprehensive blueprint for Mars colonization - PMC</a>
+              <span class="source-type">government</span>
+            </div>
+            <div class="source-excerpt">&lt;strong&gt;This paper thoroughly explores the feasibility, challenges, and proposed solutions for establishing a sustainable human colony on Mars&lt;/strong&gt;. We quantitatively and qualitatively analyze the</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Colonization_of_Mars" target="_blank" rel="noopener">Colonization of Mars</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">The colonization of Mars is the proposed process of establishing permanent human settlements on the planet Mars. While most colonization concepts focus</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Human_mission_to_Mars" target="_blank" rel="noopener">Human mission to Mars</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">synodic period. For Earth–Mars trips, the period is every 26 months (2 years, 2 months), so missions are typically planned to coincide with one of these</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="landscape-summary">Disputed claim. 6 source(s) across 4 independent domains contradict this claim.</div>
+    </div>
+
+    <footer>
+      <p>Generated by Verity v0.1.0 on 2026-02-28T21:37:54.643Z</p>
+      <p style="margin-top: 8px">Verity shows evidence, not verdicts. Always verify important claims yourself.</p>
+    </footer>
+  </div>
+</body>
+</html>

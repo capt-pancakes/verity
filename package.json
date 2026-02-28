@@ -1,0 +1,41 @@
+{
+  "name": "verity",
+  "version": "0.1.0",
+  "description": "Open-source claim verification engine — show evidence, not verdicts",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "verity": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest",
+    "demo": "tsx demo/demo.ts",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "fact-check",
+    "verification",
+    "claims",
+    "misinformation",
+    "evidence",
+    "truth"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "ora": "^8.1.0",
+    "node-fetch": "^3.3.2",
+    "boxen": "^8.0.1",
+    "cli-table3": "^0.6.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "tsx": "^4.19.0",
+    "vitest": "^2.1.0",
+    "@types/node": "^22.0.0"
+  }
+}

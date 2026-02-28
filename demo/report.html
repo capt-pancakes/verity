@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verity Verification Report</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --text: #e0e0e8;
+      --text-dim: #888899;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --blue: #60a5fa;
+      --cyan: #22d3ee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+    }
+
+    .input-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .input-box label {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-box p {
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .summary-card .number {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .summary-card .label {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .number.green { color: var(--green); }
+    .number.red { color: var(--red); }
+    .number.yellow { color: var(--yellow); }
+    .number.blue { color: var(--blue); }
+
+    .claim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .claim-card:hover {
+      border-color: var(--blue);
+    }
+
+    .claim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .claim-number {
+      background: var(--border);
+      color: var(--text-dim);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .claim-type {
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--blue);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .claim-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .evidence-bars {
+      margin-bottom: 16px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .bar-label {
+      width: 90px;
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.yellow { background: var(--yellow); }
+
+    .bar-count {
+      width: 30px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .sources-list {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .source-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .source-item:last-child { border-bottom: none; }
+
+    .stance-icon {
+      font-size: 1.1rem;
+      margin-top: 2px;
+    }
+
+    .stance-supports { color: var(--green); }
+    .stance-contradicts { color: var(--red); }
+    .stance-neutral { color: var(--yellow); }
+    .stance-insufficient { color: var(--text-dim); }
+
+    .source-info { flex: 1; }
+
+    .source-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .source-title a:hover { color: var(--cyan); text-decoration: underline; }
+
+    .source-type {
+      background: var(--border);
+      color: var(--text-dim);
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      margin-left: 8px;
+    }
+
+    .source-excerpt {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .landscape-summary {
+      background: rgba(96, 165, 250, 0.08);
+      border-left: 3px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: var(--text-dim);
+    }
+
+    .warnings {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .warnings h3 { color: var(--yellow); margin-bottom: 8px; }
+    .warnings li { color: var(--text-dim); margin-left: 20px; }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>VERITY</h1>
+      <p>Claim Verification Report</p>
+    </header>
+
+    <div class="input-box">
+      <label>Analyzed Text</label>
+      <p>"The Great Wall of China is the only man-made structure visible from space. Einstein failed math in school before becoming the greatest physicist of all time. Humans only use 10% of their brains. Light..."</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="number blue">5</div>
+        <div class="label">Claims Found</div>
+      </div>
+      <div class="summary-card">
+        <div class="number green">0</div>
+        <div class="label">Well Supported</div>
+      </div>
+      <div class="summary-card">
+        <div class="number red">5</div>
+        <div class="label">Disputed</div>
+      </div>
+      <div class="summary-card">
+        <div class="number yellow">0</div>
+        <div class="label">Unverifiable</div>
+      </div>
+      <div class="summary-card">
+        <div class="number blue">18</div>
+        <div class="label">Sources Found</div>
+      </div>
+      <div class="summary-card">
+        <div class="number">77%</div>
+        <div class="label">Avg. Confidence</div>
+      </div>
+    </div>
+
+    
+    <div class="warnings">
+      <h3>Warnings</h3>
+      <ul><li>This is an offline demo with pre-computed results.</li><li>For live verification, set ANTHROPIC_API_KEY or OPENAI_API_KEY.</li></ul>
+    </div>
+
+    
+    <div class="claim-card">
+      <div class="claim-header">
+        <span class="claim-number">Claim 1</span>
+        <span class="claim-type">scientific</span>
+      </div>
+      <div class="claim-text">The Great Wall of China is the only man-made structure visible from space</div>
+
+      <div class="evidence-bars">
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--green)">Supports</span>
+          <div class="bar-track"><div class="bar-fill green" style="width: 20%"></div></div>
+          <span class="bar-count">1</span>
+        </div>
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--red)">Contradicts</span>
+          <div class="bar-track"><div class="bar-fill red" style="width: 80%"></div></div>
+          <span class="bar-count">4</span>
+        </div>
+        
+        
+      </div>
+
+      
+      <ul class="sources-list">
+        
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.nasa.gov/vision/space/workinginspace/great_wall.html" target="_blank" rel="noopener">NASA: Great Wall of China Not Visible from Space</a>
+              <span class="source-type">government</span>
+            </div>
+            <div class="source-excerpt">The Great Wall of China is not visible from space with the unaided eye, according to NASA astronauts who have traveled to low Earth orbit.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Great_Wall_of_China" target="_blank" rel="noopener">Great Wall of China - Wikipedia</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">The claim that the Great Wall is visible from space is a common misconception. Astronauts have confirmed it is not visible to the naked eye from low Earth orbit.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.nature.com/articles/news040301-2" target="_blank" rel="noopener">Great Wall visible from space? Not quite.</a>
+              <span class="source-type">academic</span>
+            </div>
+            <div class="source-excerpt">A study published in the journal Science showed that the Great Wall is essentially invisible from orbit, being too narrow to be distinguished.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.snopes.com/fact-check/great-wall-space/" target="_blank" rel="noopener">Snopes: Is the Great Wall Visible from Space?</a>
+              <span class="source-type">factcheck</span>
+            </div>
+            <div class="source-excerpt">Rating: False. Multiple astronauts including Yang Liwei have confirmed the wall cannot be seen with the naked eye from space.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-supports">✓</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://example.com/travel-myths" target="_blank" rel="noopener">10 Amazing Facts About the Great Wall</a>
+              <span class="source-type">other</span>
+            </div>
+            <div class="source-excerpt">The Great Wall can be seen from the moon! This incredible structure stretches over 13,000 miles.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="landscape-summary">Disputed claim. 4 source(s) across 5 independent domains contradict this claim.</div>
+    </div>
+
+    <div class="claim-card">
+      <div class="claim-header">
+        <span class="claim-number">Claim 2</span>
+        <span class="claim-type">historical</span>
+      </div>
+      <div class="claim-text">Einstein failed math in school</div>
+
+      <div class="evidence-bars">
+        
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--red)">Contradicts</span>
+          <div class="bar-track"><div class="bar-fill red" style="width: 100%"></div></div>
+          <span class="bar-count">3</span>
+        </div>
+        
+        
+      </div>
+
+      
+      <ul class="sources-list">
+        
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.princeton.edu/einstein" target="_blank" rel="noopener">Einstein Archives at Princeton</a>
+              <span class="source-type">academic</span>
+            </div>
+            <div class="source-excerpt">Einstein&#039;s school records show he consistently received top grades in mathematics, earning 6 out of 6 (the highest score) in the Swiss grading system.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Albert_Einstein" target="_blank" rel="noopener">Albert Einstein - Wikipedia</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">Einstein excelled at mathematics from a young age. He mastered calculus by age 15 and received high marks in math and physics at school.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.snopes.com/fact-check/einstein-math/" target="_blank" rel="noopener">Did Einstein Fail Math?</a>
+              <span class="source-type">factcheck</span>
+            </div>
+            <div class="source-excerpt">Rating: False. The myth may have originated from confusion about grading systems. Einstein excelled in math throughout his education.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="landscape-summary">Disputed claim. 3 source(s) across 3 independent domains contradict this claim.</div>
+    </div>
+
+    <div class="claim-card">
+      <div class="claim-header">
+        <span class="claim-number">Claim 3</span>
+        <span class="claim-type">scientific</span>
+      </div>
+      <div class="claim-text">Humans only use 10% of their brains</div>
+
+      <div class="evidence-bars">
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--green)">Supports</span>
+          <div class="bar-track"><div class="bar-fill green" style="width: 25%"></div></div>
+          <span class="bar-count">1</span>
+        </div>
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--red)">Contradicts</span>
+          <div class="bar-track"><div class="bar-fill red" style="width: 75%"></div></div>
+          <span class="bar-count">3</span>
+        </div>
+        
+        
+      </div>
+
+      
+      <ul class="sources-list">
+        
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.scientificamerican.com/article/do-people-only-use-10-percent-of-their-brains/" target="_blank" rel="noopener">Do People Only Use 10% of Their Brains?</a>
+              <span class="source-type">news</span>
+            </div>
+            <div class="source-excerpt">Neuroimaging studies show that much more than 10% of the brain is active at any given time. The idea that 90% of the brain is unused is a myth.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Ten_percent_of_the_brain_myth" target="_blank" rel="noopener">Ten percent of the brain myth - Wikipedia</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">The 10% myth is a widely held but false belief that humans only use 10% of their brains. Brain scans show activity throughout the entire brain.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://pubmed.ncbi.nlm.nih.gov/example" target="_blank" rel="noopener">Neuroimaging evidence against the 10% brain myth</a>
+              <span class="source-type">academic</span>
+            </div>
+            <div class="source-excerpt">PET and fMRI studies consistently demonstrate that virtually all brain regions are metabolically active and serve known functions.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-supports">✓</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://example.com/unlock-brain" target="_blank" rel="noopener">Unlock Your Full Brain Potential!</a>
+              <span class="source-type">other</span>
+            </div>
+            <div class="source-excerpt">Science proves we only use 10% of our brains. With our supplement, you can unlock the other 90%!</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="landscape-summary">Disputed claim. 3 source(s) across 4 independent domains contradict this claim.</div>
+    </div>
+
+    <div class="claim-card">
+      <div class="claim-header">
+        <span class="claim-number">Claim 4</span>
+        <span class="claim-type">scientific</span>
+      </div>
+      <div class="claim-text">Lightning never strikes the same place twice</div>
+
+      <div class="evidence-bars">
+        
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--red)">Contradicts</span>
+          <div class="bar-track"><div class="bar-fill red" style="width: 100%"></div></div>
+          <span class="bar-count">3</span>
+        </div>
+        
+        
+      </div>
+
+      
+      <ul class="sources-list">
+        
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.weather.gov/safety/lightning-myths" target="_blank" rel="noopener">NWS: Lightning Myths vs Facts</a>
+              <span class="source-type">government</span>
+            </div>
+            <div class="source-excerpt">MYTH: Lightning never strikes the same place twice. FACT: Lightning often strikes the same place repeatedly, especially tall, pointed, isolated objects.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Lightning" target="_blank" rel="noopener">Lightning - Wikipedia</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">The Empire State Building is struck by lightning about 20-25 times per year, disproving the common myth that lightning never strikes twice.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.nature.com/articles/lightning-study" target="_blank" rel="noopener">Lightning Strike Patterns and Recurrence</a>
+              <span class="source-type">academic</span>
+            </div>
+            <div class="source-excerpt">Analysis of lightning strike data shows that tall structures and geographic features are struck repeatedly, with some locations experiencing dozens of strikes per year.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="landscape-summary">Disputed claim. 3 source(s) across 3 independent domains contradict this claim.</div>
+    </div>
+
+    <div class="claim-card">
+      <div class="claim-header">
+        <span class="claim-number">Claim 5</span>
+        <span class="claim-type">scientific</span>
+      </div>
+      <div class="claim-text">Goldfish have a 3-second memory span</div>
+
+      <div class="evidence-bars">
+        
+        
+        <div class="bar-row">
+          <span class="bar-label" style="color: var(--red)">Contradicts</span>
+          <div class="bar-track"><div class="bar-fill red" style="width: 100%"></div></div>
+          <span class="bar-count">3</span>
+        </div>
+        
+        
+      </div>
+
+      
+      <ul class="sources-list">
+        
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://en.wikipedia.org/wiki/Goldfish#Intelligence" target="_blank" rel="noopener">Goldfish Intelligence - Wikipedia</a>
+              <span class="source-type">encyclopedia</span>
+            </div>
+            <div class="source-excerpt">Research has shown goldfish can remember things for months, not seconds. They can learn to navigate mazes and recognize their owners.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://pubmed.ncbi.nlm.nih.gov/goldfish-memory" target="_blank" rel="noopener">Long-term memory in goldfish (Carassius auratus)</a>
+              <span class="source-type">academic</span>
+            </div>
+            <div class="source-excerpt">Goldfish trained to press a lever for food retained the behavior for months, demonstrating significant long-term memory capacity.</div>
+          </div>
+        </li>
+        <li class="source-item">
+          <span class="stance-icon stance-contradicts">✗</span>
+          <div class="source-info">
+            <div class="source-title">
+              <a href="https://www.abc.net.au/science/articles/goldfish" target="_blank" rel="noopener">Mythbusting: The Goldfish Memory</a>
+              <span class="source-type">news</span>
+            </div>
+            <div class="source-excerpt">Australian researchers trained goldfish to respond to specific sounds, and the fish remembered up to 5 months later.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="landscape-summary">Disputed claim. 3 source(s) across 3 independent domains contradict this claim.</div>
+    </div>
+
+    <footer>
+      <p>Generated by Verity v0.1.0 on 2026-02-28T17:25:25.301Z</p>
+      <p style="margin-top: 8px">Verity shows evidence, not verdicts. Always verify important claims yourself.</p>
+    </footer>
+  </div>
+</body>
+</html>
